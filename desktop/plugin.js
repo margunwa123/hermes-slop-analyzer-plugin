@@ -107,6 +107,11 @@ const CSS = `
 .sa-crumb:hover{background:var(--ui-bg-quinary)}
 .sa-crumb-cur{color:var(--ui-text-primary);font-weight:600;padding:.125rem .25rem}
 .sa-sep{color:var(--ui-text-quaternary)}
+.sa-crumb-item{display:inline-flex;align-items:center;gap:.125rem}
+.sa-copy{display:inline-flex;align-items:center;justify-content:center;width:1.25rem;height:1.25rem;padding:0;border:0;border-radius:.25rem;background:none;color:var(--ui-text-tertiary);cursor:pointer}
+.sa-copy:hover,.sa-copy:focus-visible{background:var(--ui-bg-quinary);color:var(--ui-text-primary)}
+.sa-copy[data-done=true]{color:var(--ui-accent)}
+.sa-copy svg{width:.8125rem;height:.8125rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .sa-body{flex:1;min-height:0;display:flex;gap:0}
 .sa-main{flex:1;min-width:0;overflow:auto;padding:.875rem}
 .sa-side{width:19rem;flex:none;overflow:auto;border-left:1px solid var(--ui-stroke-tertiary);padding:.875rem;background:var(--ui-bg-sidebar)}
@@ -505,6 +510,30 @@ function remember() {
   try { sessionStorage.setItem(KEEP_KEY, JSON.stringify({ runId: keep.runId, sessionId: keep.sessionId })) } catch { /* ignore */ }
 }
 
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true } catch { /* fall back below */ }
+  try {
+    const t = document.createElement('textarea')
+    t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'
+    document.body.appendChild(t); t.select()
+    const ok = document.execCommand('copy'); t.remove(); return ok
+  } catch { return false }
+}
+
+// Copies the full stored session ID (breadcrumbs only display the short one).
+function CopyId({ id, label }) {
+  const [done, setDone] = useState(false)
+  const timer = useRef(0)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const onClick = async () => {
+    if (await copyText(id)) { setDone(true); clearTimeout(timer.current); timer.current = setTimeout(() => setDone(false), 1400) }
+  }
+  const icon = done
+    ? h('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' }, h('path', { d: 'M3 8.5l3.2 3L13 4.5' }))
+    : jsxs('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true', children: [h('rect', { key: 'a', x: 5.5, y: 5.5, width: 7.5, height: 7.5, rx: 1.5 }), h('path', { key: 'b', d: 'M10.5 5.5V4A1.5 1.5 0 009 2.5H4A1.5 1.5 0 002.5 4v5A1.5 1.5 0 004 10.5h1.5' })] })
+  return h('button', { type: 'button', className: 'sa-copy', 'data-done': done, title: done ? 'Copied' : `Copy full session ID (${id})`, 'aria-label': done ? 'Copied' : `Copy session ID of ${label}`, onClick }, icon)
+}
+
 function Page() {
   const [runs, setRuns] = useState(keep.runs)
   const [runsErr, setRunsErr] = useState(null)
@@ -574,9 +603,15 @@ function Page() {
               const text = `${b.label} (${b.short_id})`
               return [
                 i > 0 ? h('span', { className: 'sa-sep', key: `s${i}`, 'aria-hidden': 'true' }, '›') : null,
-                last
-                  ? h('span', { className: 'sa-crumb-cur', key: b.id, 'aria-current': 'page' }, text)
-                  : h('button', { type: 'button', className: 'sa-crumb', key: b.id, onClick: () => openChat(b.id) }, text)
+                jsxs('span', {
+                  className: 'sa-crumb-item',
+                  children: [
+                    last
+                      ? h('span', { className: 'sa-crumb-cur', key: 'c', 'aria-current': 'page' }, text)
+                      : h('button', { type: 'button', className: 'sa-crumb', key: 'c', onClick: () => openChat(b.id) }, text),
+                    h(CopyId, { key: 'k', id: b.id, label: text })
+                  ]
+                }, b.id)
               ]
             })
           })

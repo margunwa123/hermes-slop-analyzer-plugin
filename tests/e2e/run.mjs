@@ -227,6 +227,17 @@ try {
   ok('real zero stays visible; unmatched child shows "Link unavailable"')
   await fx.screenshot({ path: path.join(shots, 'fixture-light.png') })
 
+  // ---------------- breadcrumb copy button ----------------
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://127.0.0.1:8732' })
+  const copyBtns = fx.locator('.sa-crumbs .sa-copy')
+  assert.equal(await copyBtns.count(), await fx.locator('.sa-crumbs .sa-crumb-item').count(), 'one copy button per breadcrumb item')
+  const lastBtn = copyBtns.last()
+  const fullId = (await lastBtn.getAttribute('title')).match(/\((.+)\)/)[1]
+  await lastBtn.click()
+  assert.equal(await fx.evaluate(() => navigator.clipboard.readText()), fullId, 'clipboard holds the full stored ID')
+  assert.equal(await lastBtn.getAttribute('data-done'), 'true')
+  ok('each breadcrumb has a copy button that copies the full stored session ID')
+
   // ---------------- leaving the page and coming back keeps the view ----------------
   const before = await fx.locator('.sa-crumbs').innerText()
   await fx.evaluate(() => window.__sa.unmount())
