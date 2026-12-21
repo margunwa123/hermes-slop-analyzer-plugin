@@ -1,0 +1,7 @@
+{
+  "name": "slop-analyzer-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node run.mjs" },
+  "devDependencies": { "esbuild": "0.25.5", "playwright-core": "1.52.0", "react": "19.1.0", "react-dom": "19.1.0" }
+}

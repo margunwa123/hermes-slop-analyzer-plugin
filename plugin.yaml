@@ -1,0 +1,12 @@
+name: slop-analyzer
+label: Slop Analyzer
+version: 0.1.0
+description: >-
+  Slop Analyzer — read-only Desktop page for inspecting past cron runs: a run picker, per-chat
+  transcripts with collapsible tool calls, delegation drill-down to child and grandchild chats, and a
+  per-chat metrics sidebar. Reads the authorised profile's stored sessions only; makes no model
+  requests and writes nothing.
+author: Slop Analyzer contributors
+license: MIT
+requires_hermes: ">=1.0.0"
+kind: standalone

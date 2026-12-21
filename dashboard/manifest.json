@@ -1,0 +1,7 @@
+{
+  "name": "slop-analyzer",
+  "label": "Slop Analyzer",
+  "description": "Read-only inspector for past cron runs: transcripts, tool calls, delegations to child and grandchild chats, and per-chat metrics.",
+  "version": "0.1.0",
+  "api": "plugin_api.py"
+}
